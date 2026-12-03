@@ -1,5 +1,5 @@
 /* Stage 12B: add / reset / disable / remove logins inside the app (owner only).
-   Talks to the Supabase Edge Function "manage-login". Loaded after app.js. */
+   Talks to the Supabase Edge Function "bright-worker" (code title: manage-login). Loaded after app.js. */
 (function () {
   const old = $('loginForm');
   const form = old.cloneNode(true);       // clone = drops the old Supabase-dashboard handler
@@ -8,11 +8,11 @@
   const box = $('loginAdmin');
 
   async function call(body) {
-    const { data, error } = await db.functions.invoke('manage-login', { body });
+    const { data, error } = await db.functions.invoke('bright-worker', { body });
     if (error) {
       let msg = error.message || 'Something went wrong.';
       try { if (error.context && error.context.json) { const j = await error.context.json(); if (j && j.error) msg = j.error; } } catch (e) {}
-      if (/Failed to send|NetworkError|fetch/i.test(msg)) msg = 'The login service is not set up yet (Edge Function manage-login).';
+      if (/Failed to send|NetworkError|fetch/i.test(msg)) msg = 'The login service is not set up yet (Edge Function bright-worker).';
       throw new Error(msg);
     }
     if (data && data.error) throw new Error(data.error);
@@ -55,14 +55,14 @@
       users.sort((a, b) => (order[a.role] - order[b.role]) || String(a.full_name).localeCompare(String(b.full_name)));
       box.innerHTML = users.map(x => `<div class="item${x.disabled ? ' hid' : ''}"><b>${esc(x.full_name || 'User')}</b><span class="tag">${esc(x.role)}</span>${x.disabled ? '<span class="tag off">Disabled</span>' : ''}
         <small>${esc(x.email)}${x.student_id ? ' \u00B7 Student: ' + esc(stName(x.student_id)) : ''}</small>
-        ${x.me || x.role === 'owner' ? '' : `<div class="acts"><button data-act="reset" data-id="${esc(x.id)}" data-name="${esc(x.full_name)}" data-email="${esc(x.email)}">Reset password</button><button data-act="${x.disabled ? 'enable' : 'disable'}" data-id="${esc(x.id)}">${x.disabled ? 'Enable' : 'Disable'}</button><button class="del" data-act="remove" data-id="${esc(x.id)}" data-name="${esc(x.full_name)}">Remove</button></div>`}</div>`).join('') || '<p class="empty">No logins yet.</p>';
+        ${x.me || x.role === 'owner' ? '' : `<div class="acts">${x.role === 'parent' ? `<button data-act="children" data-id="${esc(x.id)}" data-name="${esc(x.full_name)}" data-student="${esc(x.student_id || '')}">Children</button>` : ''}<button data-act="reset" data-id="${esc(x.id)}" data-name="${esc(x.full_name)}" data-email="${esc(x.email)}">Reset password</button><button data-act="${x.disabled ? 'enable' : 'disable'}" data-id="${esc(x.id)}">${x.disabled ? 'Enable' : 'Disable'}</button><button class="del" data-act="remove" data-id="${esc(x.id)}" data-name="${esc(x.full_name)}">Remove</button></div>`}</div>`).join('') || '<p class="empty">No logins yet.</p>';
     } catch (err) { box.innerHTML = ''; say('Could not load logins: ' + err.message); }
   }
 
   box.addEventListener('click', async e => {
     const c = e.target.dataset.copy;
     if (c) { try { await navigator.clipboard.writeText(c); say('Copied.', true); } catch (x) { say('Could not copy. Select and copy the text by hand.'); } return; }
-    const act = e.target.dataset.act; if (!act) return;
+    const act = e.target.dataset.act; if (!act) return; if (act === 'children') return;
     const id = e.target.dataset.id, name = e.target.dataset.name || 'this person';
     try {
       if (act === 'reset') {

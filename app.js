@@ -163,7 +163,7 @@ async function loadPayments() {
   $('payList').innerHTML = payments.length ? payments.map(p => `<div class="item">
     <b>${money(p.amount)}</b><span class="tag ${p.status === 'valid' ? '' : 'off'}">${p.status === 'valid' ? rno(p.receipt_no) : 'VOID'}</span>
     <small>${esc(stName(p.student_id))} \u00B7 ${esc(p.method)} \u00B7 ${new Date(p.paid_at).toLocaleDateString('en-NG')}</small>
-    ${p.note ? `<small>${esc(p.note)}</small>` : ''}${p.status === 'void' ? `<small>Void reason: ${esc(p.void_reason)}</small>` : ''}
+    ${p.term ? `<small>Term: ${esc(p.term)}</small>` : ''}${p.note ? `<small>${esc(p.note)}</small>` : ''}${p.status === 'void' ? `<small>Void reason: ${esc(p.void_reason)}</small>` : ''}
     <div class="acts"><button data-receipt="${p.id}">Receipt</button>${p.status === 'valid' ? `<button class="del" data-void="${p.id}">Void</button>` : ''}</div></div>`).join('')
     : '<p class="empty">No payments yet.</p>';
   renderStats();
@@ -171,7 +171,7 @@ async function loadPayments() {
 
 $('feeForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const row = { student_id: $('fStudent').value, amount: $('fAmount').value, method: $('fMethod').value, note: $('fNote').value.trim() || null };
+  const row = { student_id: $('fStudent').value, amount: $('fAmount').value, method: $('fMethod').value, note: $('fNote').value.trim() || null, term: ($('fTerm') && $('fTerm').value) || null };
   if (!row.student_id) { say('Add an active student first.'); return; }
   const { error } = await db.from('payments').insert(row);
   if (error) { say('Could not save payment: ' + error.message); return; }
@@ -190,10 +190,10 @@ $('payList').addEventListener('click', async e => {
     const p = payments.find(x => x.id === t.receipt); if (!p) return;
     const w = window.open('', '_blank'); if (!w) { say('Allow pop-ups to print receipts.'); return; }
     w.document.write(`<html><head><title>Receipt ${rno(p.receipt_no)}</title></head>
-<body style="font-family:Georgia,serif;max-width:380px;margin:20px auto;padding:20px;border:3px double #0e5a38;color:#0e5a38;text-align:center">
-<h2 style="margin:0;letter-spacing:1px">${esc(SET.name)}</h2><i style="color:#666">${esc(SET.tagline)}</i><hr style="border-color:#d4af37">
+<body style="font-family:Georgia,serif;max-width:380px;margin:20px auto;padding:20px;border:3px double #2f5240;color:#2f5240;text-align:center">
+<h2 style="margin:0;letter-spacing:1px">${esc(SET.name)}</h2><i style="color:#666">${esc(SET.tagline)}</i><hr style="border-color:#c9a23a">
 <h3>Receipt ${rno(p.receipt_no)}${p.status === 'void' ? ' (VOID)' : ''}</h3>
-<p style="text-align:left;line-height:1.8;color:#222">Student: <b>${esc(stName(p.student_id))}</b><br>Amount: <b>${money(p.amount)}</b><br>Method: ${esc(p.method)}<br>Date: ${new Date(p.paid_at).toLocaleString('en-NG')}<br>${p.note ? 'For: ' + esc(p.note) : ''}</p>
+<p style="text-align:left;line-height:1.8;color:#222">Student: <b>${esc(stName(p.student_id))}</b><br>Amount: <b>${money(p.amount)}</b><br>Method: ${esc(p.method)}<br>Date: ${new Date(p.paid_at).toLocaleString('en-NG')}<br>${p.term ? 'Term: ' + esc(p.term) + '<br>' : ''}${p.note ? 'For: ' + esc(p.note) : ''}</p>
 <p style="color:#666;font-size:13px">Thank you. ${esc(SET.slogan)}${SET.phone ? '<br>Tel: ' + esc(SET.phone) : ''}${SET.address ? '<br>' + esc(SET.address) : ''}</p></body></html>`);
     w.document.close(); w.focus(); w.print();
   }
@@ -266,13 +266,18 @@ $('rCard').addEventListener('click', async () => {
   if (error) { say('Could not load results: ' + error.message); return; }
   if (!data.length) { say('This student has no results yet.'); return; }
   const avg = data.reduce((t, r) => t + (r.score / r.max_score) * 100, 0) / data.length;
+  const [qa, qt] = await Promise.all([db.from('quiz_attempts').select('*').eq('student_id', id).order('taken_at'), db.from('quizzes').select('id, title')]);
+  const qTitle = {}; (qt.data || []).forEach(q => qTitle[q.id] = q.title);
+  const qRows = (qa.data || []).filter(x => Number(x.total) > 0);
+  const qAvg = qRows.length ? qRows.reduce((t, x) => t + (x.score / x.total) * 100, 0) / qRows.length : 0;
+  const quizHtml = qRows.length ? `<h4 style="margin:18px 0 6px">Quiz scores</h4><table style="width:100%;border-collapse:collapse;color:#222"><tr style="background:#2f5240;color:#c9a23a"><th align="left">Quiz</th><th align="left">Date</th><th>Score</th><th>%</th></tr>${qRows.map(x => `<tr style="border-bottom:1px solid #ccc"><td>${esc(qTitle[x.quiz_id] || 'Quiz')}</td><td>${new Date(x.taken_at).toLocaleDateString('en-NG')}</td><td align="center">${x.score}/${x.total}</td><td align="center">${Math.round((x.score / x.total) * 100)}%</td></tr>`).join('')}</table><p><b>Quiz average: ${qAvg.toFixed(1)}%</b></p>` : '';
   const w = window.open('', '_blank'); if (!w) { say('Allow pop-ups to print.'); return; }
-  w.document.write(`<html><head><title>Report card</title></head><body style="font-family:Georgia,serif;max-width:640px;margin:20px auto;padding:20px;border:3px double #0e5a38;color:#0e5a38">
-<div style="text-align:center"><h2 style="margin:0;letter-spacing:1px">${esc(SET.name)}</h2><i style="color:#666">${esc(SET.tagline)}</i></div><hr style="border-color:#d4af37">
+  w.document.write(`<html><head><title>Report card</title></head><body style="font-family:Georgia,serif;max-width:640px;margin:20px auto;padding:20px;border:3px double #2f5240;color:#2f5240">
+<div style="text-align:center"><h2 style="margin:0;letter-spacing:1px">${esc(SET.name)}</h2><i style="color:#666">${esc(SET.tagline)}</i></div><hr style="border-color:#c9a23a">
 <h3>Report card: ${esc(stName(id))}</h3>
-<table style="width:100%;border-collapse:collapse;color:#222"><tr style="background:#0e5a38;color:#d4af37"><th align="left">Subject</th><th align="left">Type</th><th align="left">Term</th><th>Score</th><th>%</th></tr>
+<table style="width:100%;border-collapse:collapse;color:#222"><tr style="background:#2f5240;color:#c9a23a"><th align="left">Subject</th><th align="left">Type</th><th align="left">Term</th><th>Score</th><th>%</th></tr>
 ${data.map(r => `<tr style="border-bottom:1px solid #ccc"><td>${esc(r.subject)}</td><td>${esc(r.kind)}</td><td>${esc(r.term || '')}</td><td align="center">${r.score}/${r.max_score}</td><td align="center">${Math.round((r.score / r.max_score) * 100)}%</td></tr>`).join('')}</table>
-<p><b>Average: ${avg.toFixed(1)}%</b></p>
+<p><b>Average: ${avg.toFixed(1)}%</b></p>${quizHtml}
 <h4 style="margin:18px 0 6px">Progress</h4>${progressHtml(data, CH_PRINT)}</body></html>`);
   w.document.close(); w.focus(); w.print();
 });
@@ -333,16 +338,30 @@ $('loginForm').addEventListener('submit', async e => {
   e.target.reset(); say('Login saved. Share the email and password with them.', true); loadLogins();
 });
 
+/* Stage 12G: parent sees fees term by term (fee, paid, balance) */
+function termBox(tf, pay) {
+  const fees = (tf && !tf.error && tf.data) || [];
+  if (!fees.length || !pay || !pay.data) return '';
+  const terms = new Set(fees.map(x => x.term)), paid = {}; let other = 0, fee = 0, pd = 0;
+  pay.data.forEach(x => { const a = Number(x.amount); if (x.term && terms.has(x.term)) paid[x.term] = (paid[x.term] || 0) + a; else other += a; });
+  pd = other;
+  const rows = fees.map(x => {
+    const a = Number(x.amount), q = paid[x.term] || 0; fee += a; pd += q;
+    return `<div class="item"><b>${esc(x.term)}</b><span class="tag ${a - q > 0 ? '' : 'off'}">${a - q > 0 ? 'Owes ' + money(a - q) : 'Paid up'}</span><small>Fee ${money(a)} \u00B7 Paid ${money(q)}</small></div>`;
+  }).join('');
+  return `<div class="box"><h2>Fees by term</h2>${rows}${other ? `<div class="item"><b>Other payments</b><small>${money(other)} paid with no matching term (older payments)</small></div>` : ''}<p class="msg ok">Total fee ${money(fee)} \u00B7 Total paid ${money(pd)} \u00B7 Balance ${money(fee - pd)}</p></div>`;
+}
 async function loadMine(p) {
   const box = $('mine'), sid = p.student_id;
   if (!sid) { box.innerHTML = '<p class="empty">Your login is not linked to a student yet. Please contact the academy.</p>'; return; }
-  const [s, r, at, pay, l, c, po] = await Promise.all([
+  const [s, r, at, pay, l, c, po, tf] = await Promise.all([
     db.from('students').select('full_name, class_id').eq('id', sid).single(),
     db.from('results').select('*').eq('student_id', sid).order('created_at', { ascending: false }),
     db.from('attendance').select('present').eq('student_id', sid),
     p.role === 'parent' ? db.from('payments').select('*').eq('student_id', sid).eq('status', 'valid').order('receipt_no', { ascending: false }) : Promise.resolve({ data: null }),
     db.from('lessons').select('*'), db.from('classes').select('id, name, meeting_link'),
-    db.from('posts').select('*').order('created_at', { ascending: false }).limit(30)]);
+    db.from('posts').select('*').order('created_at', { ascending: false }).limit(30),
+    p.role === 'parent' ? db.from('term_fees').select('term, amount').eq('student_id', sid).order('created_at') : Promise.resolve({ data: null })]);
   if (s.error || !s.data) { box.innerHTML = '<p class="empty">Could not load your page. Please try again.</p>'; return; }
   const cls = (c.data || [])[0] || {}, rs = r.data || [], days = at.data || [];
   myClassId = cls.id || null;
@@ -361,7 +380,8 @@ async function loadMine(p) {
   <div class="box"><h2>Questions and answers</h2>${p.role === 'student' ? '<input id="mqTopic" placeholder="Lesson or topic (optional)"><textarea id="mqText" rows="3" placeholder="Type your question"></textarea><button class="btn" id="mqSend" style="margin-bottom:12px">Ask question</button>' : ''}<div id="myQA">Loading...</div></div>
   <div class="box"><h2>Class discussion</h2>${p.role === 'student' ? '<textarea id="mdText" rows="3" placeholder="Ask your classmates a question or start a discussion"></textarea><button class="btn" id="mdSend" style="margin-bottom:12px">Post</button>' : ''}<div id="myDisc">Loading...</div></div>
   <div class="box"><h2>Board</h2>${(po.data || []).length ? po.data.map(x => postHtml(x, false)).join('') : 'No posts yet.'}</div>
-  ${pay.data ? `<div class="box"><h2>Fees paid \u00B7 ${money(pay.data.reduce((t, x) => t + Number(x.amount), 0))}</h2>${pay.data.length ? pay.data.map(x => `<div class="item"><b>${money(x.amount)}</b><span class="tag">${rno(x.receipt_no)}</span><small>${new Date(x.paid_at).toLocaleDateString('en-NG')}${x.note ? ' \u00B7 ' + esc(x.note) : ''}</small></div>`).join('') : 'No payments yet.'}</div>` : ''}`;
+  ${termBox(tf, pay)}
+  ${pay.data ? `<div class="box"><h2>Fees paid \u00B7 ${money(pay.data.reduce((t, x) => t + Number(x.amount), 0))}</h2>${pay.data.length ? pay.data.map(x => `<div class="item"><b>${money(x.amount)}</b><span class="tag">${rno(x.receipt_no)}</span><small>${new Date(x.paid_at).toLocaleDateString('en-NG')}${x.term ? ' \u00B7 ' + esc(x.term) : ''}${x.note ? ' \u00B7 ' + esc(x.note) : ''}</small></div>`).join('') : 'No payments yet.'}</div>` : ''}`;
   loadMyQuizzes(p); loadMyRecs(); loadMyQA(p); loadMyDisc();
 }
 
@@ -538,7 +558,7 @@ function openQuiz(q, qs) {
   <div class="qwrap">${qs.map((x, i) => `<div class="box"><b>${i + 1}. ${esc(x.question)}</b><div style="margin-top:10px">${LET.map(l =>
     `<label class="opt"><input type="radio" name="q${x.id}" value="${l}"><span><b>${l.toUpperCase()}.</b> ${esc(x['opt_' + l])}</span></label>`).join('')}</div></div>`).join('')}
   <button class="btn" id="qSubmit">Submit quiz</button>
-  <button class="btn" id="qCancel" style="margin-top:8px;background:#e8edfb;color:#0e5a38">Cancel quiz</button></div>`;
+  <button class="btn" id="qCancel" style="margin-top:8px;background:#e8edfb;color:#2f5240">Cancel quiz</button></div>`;
   tick(); run.t = setInterval(tick, 1000);
 }
 function tick() {
@@ -875,7 +895,7 @@ $('mine').addEventListener('click', async e => {
 
 /* ---------- PROGRESS CHARTS (stage 4B) ---------- */
 const CH_APP = { bar: 'var(--pr)', low: 'var(--err)', track: 'var(--line)', line: 'var(--pr)', grid: 'var(--line)', text: 'var(--muted)', head: 'var(--head)' };
-const CH_PRINT = { bar: '#0e5a38', low: '#b3261e', track: '#e3e3e3', line: '#0e5a38', grid: '#dddddd', text: '#555555', head: '#0e5a38' };
+const CH_PRINT = { bar: '#2f5240', low: '#b3261e', track: '#e3e3e3', line: '#2f5240', grid: '#dddddd', text: '#555555', head: '#2f5240' };
 const pct = r => (Number(r.score) / Number(r.max_score)) * 100;
 function subjectBars(rs, c) {
   const g = {};

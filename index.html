@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATHEMAGIC ACADEMY</title>
+<meta name="theme-color" content="#416b52">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mathemagic">
+<script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="loginView" class="card">
+  <img class="crest" src="icon-192.png" alt="Mathemagic Academy logo">
+  <h1>MATHEMAGIC ACADEMY</h1>
+  <p class="tagline">where all learning becomes magic</p>
+  <label for="email">Email</label>
+  <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+  <button id="loginBtn" class="btn">Log in</button>
+  <p id="loginMsg" class="msg"></p>
+  <button id="forgotBtn" class="link" type="button" style="margin-top:8px;color:var(--head)">Forgot password?</button>
+</main>
+
+<div id="appView" class="hidden">
+  <header class="top">
+    <div class="brand"><img class="crest sm" src="icon-192.png" alt=""><b>MATHEMAGIC ACADEMY</b></div>
+    <div class="who"><span id="whoLabel"></span><div class="whoActs"><button id="installBtn" class="link hidden">Install app</button><button id="themeBtn" class="link">Dark mode</button><button id="pwBtn" class="link">Password</button><button id="logoutBtn" class="link">Log out</button></div></div>
+  </header>
+
+  <div id="secBar" class="secbar"><button id="secBack" class="back" type="button" aria-label="Back to home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Home</button><b id="secTitle"></b></div>
+
+  <section id="home" class="home hidden">
+    <div class="hello"><b id="helloText"></b><small id="helloDate"></small></div>
+    <div id="stats" class="stats"></div>
+  </section>
+
+  <section id="launcher" class="launcher"></section>
+
+  <nav class="tabs">
+    <button class="tab on" data-tab="classes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span>Classes</span></button>
+    <button class="tab" data-tab="students"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Students</span></button>
+    <button class="tab hidden" id="feesTab" data-tab="fees"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span>Fees</span></button>
+    <button class="tab" data-tab="attendance"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Attendance</span></button>
+    <button class="tab" data-tab="results"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Results</span></button>
+    <button class="tab" data-tab="timetable"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Timetable</span></button>
+    <button class="tab" data-tab="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>Board</span></button>
+    <button class="tab" data-tab="quizzes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Quizzes</span></button>
+    <button class="tab" data-tab="recordings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg><span>Recordings</span></button>
+    <button class="tab" data-tab="qa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>Q&amp;A</span></button>
+    <button class="tab" data-tab="discuss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2v3l3-3"/><path d="M21 12v5a2 2 0 0 1-2 2h-1l-3 3v-3h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2z"/></svg><span>Discuss</span></button>
+    <button class="tab hidden" id="loginsTab" data-tab="logins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg><span>Logins</span></button>
+    <button class="tab hidden" id="activityTab" data-tab="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Activity</span></button>
+    <button class="tab hidden" id="settingsTab" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+  </nav>
+
+  <p id="appMsg" class="msg wide"></p>
+
+  <section id="tab-classes" class="panel">
+    <form id="classForm" class="box hidden">
+      <h2>Add a class</h2>
+      <input id="clName" list="subjects" placeholder="Class name, e.g. JAMB Mathematics" required>
+      <datalist id="subjects">
+        <option>Mathematics</option><option>Physics</option><option>Chemistry</option>
+        <option>Biology</option><option>English</option>
+      </datalist>
+      <select id="clCat">
+        <option value="">Exam / level (optional)</option>
+        <option>JSS-SS3</option><option>WAEC</option><option>NECO</option><option>JAMB</option>
+        <option>Cambridge</option><option>A-Level</option><option>O-Level</option>
+        <option>SAT</option><option>IGCSE</option><option>IELTS</option>
+      </select>
+      <input id="clLink" type="url" placeholder="Zoom / Google Meet link (optional)">
+      <button class="btn" type="submit">Save class</button>
+    </form>
+    <div id="classList"></div>
+  </section>
+
+  <section id="tab-students" class="panel hidden">
+    <form id="stForm" class="box">
+      <h2>Add a student</h2>
+      <input id="stName" placeholder="Student full name" required>
+      <select id="stClass"></select>
+      <input id="stParent" placeholder="Parent name (optional)">
+      <input id="stPhone" type="tel" placeholder="Parent phone (optional)">
+      <button class="btn" type="submit">Save student</button>
+    </form>
+    <details id="impBox" class="box">
+      <summary>Import many students at once</summary>
+      <p class="note">One student per line: <b>Full name, Parent name, Parent phone</b> (parent name and phone are optional). You can paste straight from Excel or Google Sheets, or choose a CSV file.</p>
+      <select id="impClass"></select>
+      <textarea id="impText" rows="7" placeholder="Ada Okafor, Mrs Okafor, 08031234567&#10;Musa Bello"></textarea>
+      <input id="impFile" type="file" accept=".csv,.txt,text/csv,text/plain">
+      <button id="impPreview" class="btn" type="button" style="background:var(--soft);color:var(--head);box-shadow:none">Check the list</button>
+      <div id="impOut"></div>
+      <button id="impGo" class="btn hidden" type="button" style="margin-top:8px">Import these students</button>
+    </details>
+    <details id="prBox" class="box hidden">
+      <summary>Promote a class (end of session)</summary>
+      <p class="note">Moves all <b>active</b> students of one class to the next class, or marks them graduated. Results, payments and fees stay with each student.</p>
+      <select id="prFrom"></select><select id="prTo"></select>
+      <p id="prOut" class="empty" style="padding:0 0 8px"></p>
+      <button id="prGo" class="btn danger" type="button">Promote</button>
+    </details>
+    <div class="filters">
+      <input id="stSearch" placeholder="Search students">
+      <select id="stFilter"></select>
+    </div>
+    <div id="studentList"></div>
+  </section>
+  <section id="tab-fees" class="panel hidden">
+    <form id="feeForm" class="box">
+      <h2>Record a payment</h2>
+      <select id="fStudent"></select>
+      <input id="fAmount" type="number" min="1" step="0.01" placeholder="Amount in naira" required>
+      <select id="fMethod"><option>Cash</option><option>Transfer</option><option>POS</option></select>
+      <select id="fTerm"><option value="">Term (optional)</option></select>
+      <input id="fNote" placeholder="Note, e.g. JAMB class, 1st term (optional)">
+      <button class="btn" type="submit">Save payment</button>
+    </form>
+    <p id="feeTotal" class="msg ok"></p>
+    <div class="box"><h2>Fee reminders</h2>
+      <p class="note">Set Fee = the total you expect from the student. Balance = fee minus all valid payments. The WhatsApp button opens a ready message to the parent's number.</p>
+      <div id="balList"></div></div>
+    <div id="termBox" class="box">
+      <h2>Fees by term</h2>
+      <p class="note">Set what a student must pay for each term. The total fee in the reminders list is updated for you (all term fees added together). Choose the term when you record a payment so it counts for that term.</p>
+      <select id="tStudent"></select>
+      <input id="tTerm" list="tTerms" placeholder="Term, e.g. 1st term 2026/2027"><datalist id="tTerms"></datalist>
+      <input id="tAmount" type="number" min="0" step="0.01" placeholder="Fee for this term (naira)">
+      <button id="tSave" class="btn" type="button">Save for this student</button>
+      <select id="tClass" style="margin-top:10px"></select>
+      <button id="tApply" class="btn" type="button" style="background:var(--soft);color:var(--head);box-shadow:none;margin-top:8px">Apply this fee to the whole class</button>
+      <div id="tList" style="margin-top:12px"></div>
+    </div>
+    <div id="payList"></div>
+  </section>
+  <section id="tab-attendance" class="panel hidden">
+    <div class="box"><h2>Attendance</h2>
+      <p class="note">Switch attendance on for a class in the Classes tab first.</p>
+      <select id="aClass"></select><input id="aDate" type="date"></div>
+    <div id="attList"></div>
+  </section>
+
+  <section id="tab-results" class="panel hidden">
+    <form id="resForm" class="box">
+      <h2>Add a result</h2>
+      <select id="rStudent"></select>
+      <input id="rSubject" list="subjects" placeholder="Subject" required>
+      <select id="rKind"><option>Test</option><option>Exam</option><option>Assignment</option></select>
+      <input id="rScore" type="number" min="0" step="0.01" placeholder="Score" required>
+      <input id="rMax" type="number" min="1" value="100" placeholder="Out of">
+      <input id="rTerm" placeholder="Term, e.g. 1st term 2026 (optional)">
+      <button class="btn" type="submit">Save result</button>
+      <button class="btn" type="button" id="rCard" style="margin-top:8px;background:#d9f4e6;color:#065f46">Print report card for selected student</button>
+    </form>
+    <div id="rChartBox" class="box hidden"><h2 id="rChartTitle">Progress</h2><div id="rChart"></div></div>
+    <div id="resList"></div>
+  </section>
+
+  <section id="tab-timetable" class="panel hidden">
+    <form id="lessonForm" class="box hidden">
+      <h2>Add a lesson</h2>
+      <select id="lClass"></select>
+      <select id="lDay"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="7">Sunday</option></select>
+      <input id="lTime" type="time" required>
+      <input id="lTitle" placeholder="Topic (optional)">
+      <button class="btn" type="submit">Save lesson</button>
+    </form>
+    <div id="lessonList"></div>
+  </section>
+  <section id="tab-board" class="panel hidden">
+    <form id="boardForm" class="box">
+      <h2>Post to the board</h2>
+      <select id="bKind"><option value="announcement">Announcement</option><option value="assignment">Assignment</option><option value="material">Learning material</option><option value="pastq">Past question</option></select>
+      <input id="bTitle" placeholder="Title" required>
+      <textarea id="bBody" rows="3" placeholder="Message, instructions or question"></textarea>
+      <select id="bClass"></select>
+      <input id="bDue" type="date" data-k="assignment">
+      <input id="bLink" type="url" placeholder="Link (Google Drive, YouTube...)" data-k="assignment material">
+      <label data-k="assignment material pastq">Attach a file (optional, up to 15 MB: PDF, Word, PowerPoint, Excel, text or image)</label>
+      <input id="bFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,image/*" data-k="assignment material pastq">
+      <input id="bSubject" list="subjects" placeholder="Subject" data-k="pastq">
+      <input id="bYear" placeholder="Year, e.g. 2023" data-k="pastq">
+      <select id="bExam" data-k="pastq"><option>JAMB</option><option>WAEC</option><option>NECO</option><option>Other</option></select>
+      <textarea id="bAnswer" rows="3" placeholder="Answer and explanation" data-k="pastq"></textarea>
+      <button class="btn" type="submit">Post</button>
+    </form>
+    <select id="bFilter"><option value="">Show everything</option><option value="announcement">Announcements</option><option value="assignment">Assignments</option><option value="material">Materials</option><option value="pastq">Past questions</option></select>
+    <div id="boardList"></div>
+  </section>
+
+  <section id="tab-quizzes" class="panel hidden">
+    <form id="quizForm" class="box">
+      <h2>Create a quiz</h2>
+      <input id="qTitle" placeholder="Quiz title, e.g. JAMB Maths Test 1" required>
+      <input id="qSubject" list="subjects" placeholder="Subject (optional)">
+      <select id="qClass"></select>
+      <input id="qMinutes" type="number" min="1" max="240" value="20" placeholder="Minutes allowed">
+      <textarea id="qText" rows="10" placeholder="Paste the questions here (see the format below)" required></textarea>
+      <p class="note">Format: one question per block, a blank line between questions.<br>What is 2 + 2?<br>A) 3<br>B) 4<br>C) 5<br>D) 6<br>Answer: B<br>Explain: 2 + 2 = 4 (the Explain line is optional)</p>
+      <button class="btn" type="submit">Save quiz</button>
+    </form>
+    <h2>Quizzes</h2>
+    <div id="quizList"></div>
+    <h2>Latest scores</h2>
+    <div id="attemptList"></div>
+  </section>
+
+  <section id="tab-recordings" class="panel hidden">
+    <form id="recForm" class="box">
+      <h2>Add a class recording</h2>
+      <input id="rcTitle" placeholder="Title, e.g. Algebra lesson, 3 Dec" required>
+      <select id="rcClass"></select>
+      <input id="rcLink" type="url" placeholder="Link (Google Drive, YouTube, Zoom...)" required>
+      <input id="rcNote" placeholder="Note (optional)">
+      <button class="btn" type="submit">Save recording</button>
+    </form>
+    <div id="recList"></div>
+  </section>
+
+  <section id="tab-qa" class="panel hidden">
+    <select id="qaFilter"><option value="open">Waiting for an answer</option><option value="done">Answered</option><option value="all">All questions</option></select>
+    <div id="qaList"></div>
+  </section>
+
+  <section id="tab-discuss" class="panel hidden">
+    <form id="discForm" class="box">
+      <h2>Class discussion</h2>
+      <select id="discClass"></select>
+      <textarea id="discText" rows="3" placeholder="Start a discussion or ask the class a question"></textarea>
+      <button class="btn" type="submit">Post</button>
+    </form>
+    <div id="discList"></div>
+  </section>
+
+  <section id="tab-logins" class="panel hidden">
+    <form id="loginForm" class="box">
+      <h2>Add a login</h2>
+      <input id="gEmail" type="email" placeholder="Their email" autocomplete="off" required>
+      <input id="gName" placeholder="Their name" autocomplete="off" required>
+      <select id="gRole"><option value="parent">Parent</option><option value="student">Student</option><option value="teacher">Teacher</option></select>
+      <select id="gStudent"></select>
+      <input id="gPass" type="password" placeholder="Password (at least 6 characters)" autocomplete="new-password" minlength="6" required>
+      <button type="button" id="gGen" class="btn" style="background:var(--soft);color:var(--head);box-shadow:none;margin-bottom:10px">Generate a password</button>
+      <button class="btn" type="submit">Create login</button>
+      <div id="loginResult"></div>
+    </form>
+    <div id="loginList"></div>
+    <h2 style="margin:6px 2px 10px">All logins</h2>
+    <div id="loginAdmin"></div>
+  </section>
+
+  <section id="tab-settings" class="panel hidden">
+    <form id="setForm" class="box">
+      <h2>Academy details</h2>
+      <label for="sName">Academy name</label><input id="sName" required>
+      <label for="sTagline">Tagline</label><input id="sTagline">
+      <label for="sSlogan">Receipt slogan</label><input id="sSlogan">
+      <label for="sPhone">Phone numbers (shown on receipts)</label><input id="sPhone" placeholder="07046188392, 08064185554">
+      <label for="sAddress">Address (optional)</label><input id="sAddress">
+      <label for="sTerm">Current term (fills the Results form)</label><input id="sTerm" placeholder="e.g. 1st term 2026/2027">
+      <button class="btn" type="submit">Save settings</button>
+    </form>
+      <div id="bkBox" class="box">
+      <h2>Backup</h2>
+      <p class="note">Download your data as CSV files (open in Excel or Google Sheets). Do this every week and keep the files in Google Drive.</p>
+      <button class="btn" type="button" data-bk="all">Download everything</button>
+      <div class="acts"><button type="button" data-bk="students">Students</button><button type="button" data-bk="payments">Payments</button><button type="button" data-bk="results">Results</button><button type="button" data-bk="attendance">Attendance</button><button type="button" data-bk="quizzes">Quiz scores</button></div>
+    </div>
+  </section>
+
+  <section id="tab-activity" class="panel hidden">
+    <div class="box">
+      <h2>Activity log</h2>
+      <p class="note">Who did what in the app. Only you (the owner) can see this, and nobody can edit or delete it.</p>
+      <select id="actFilter">
+        <option value="">All activity</option>
+        <option value="payments">Fees and payments</option>
+        <option value="students">Students</option>
+        <option value="results">Results</option>
+        <option value="classes">Classes</option>
+        <option value="lessons">Timetable</option>
+        <option value="posts">Board</option>
+        <option value="quizzes">Quizzes</option>
+        <option value="recordings">Recordings</option>
+        <option value="profiles">Logins</option>
+      </select>
+    </div>
+    <div id="actList"></div>
+    <button id="actMore" class="btn hidden">Load more</button>
+  </section>
+
+
+  <section id="tab-mine" class="panel hidden"><div id="mine"></div></section>
+</div>
+
+<div id="quizRun" class="overlay hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+<script src="nav.js"></script>
+<script src="logins2.js"></script>
+<script src="settings.js"></script>
+<script src="tools.js"></script>
+<script src="terms.js"></script>
+<script src="family.js"></script>
+<script src="alerts.js"></script>
+</body>
+</html>

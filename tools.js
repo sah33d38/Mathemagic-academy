@@ -127,8 +127,8 @@
     const sName = {}; st.forEach(s => sName[s.id] = s.full_name);
     if (kind === 'students') saveCsv('students', ['Name', 'Class', 'Parent name', 'Parent phone', 'Status', 'Total fee'],
       st.map(s => [s.full_name, clsName(s.class_id), s.parent_name, s.parent_phone, s.status, s.fee_due]));
-    else if (kind === 'payments') saveCsv('payments', ['Receipt no', 'Student', 'Amount', 'Method', 'Note', 'Date', 'Status', 'Void reason'],
-      (await all('payments', 'receipt_no')).map(p => [p.receipt_no, sName[p.student_id], p.amount, p.method, p.note, p.paid_at, p.status, p.void_reason]));
+    else if (kind === 'payments') saveCsv('payments', ['Receipt no', 'Student', 'Amount', 'Method', 'Note', 'Date', 'Status', 'Void reason', 'Term'],
+      (await all('payments', 'receipt_no')).map(p => [p.receipt_no, sName[p.student_id], p.amount, p.method, p.note, p.paid_at, p.status, p.void_reason, p.term]));
     else if (kind === 'results') saveCsv('results', ['Student', 'Subject', 'Type', 'Score', 'Out of', 'Term', 'Date'],
       (await all('results', 'created_at')).map(r => [sName[r.student_id], r.subject, r.kind, r.score, r.max_score, r.term, r.created_at]));
     else if (kind === 'attendance') saveCsv('attendance', ['Date', 'Class', 'Student', 'Present'],
