@@ -5,6 +5,28 @@ let me = null, classes = [], students = [];
 let SET = { name: 'MATHEMAGIC ACADEMY', tagline: 'where all learning becomes magic', slogan: 'Learn Today, Build a Greater Tomorrow', phone: '', address: '', term: '' };
 const isOwner = () => me && me.role === 'owner';
 
+/* Stage 15: friendly empty states + small icons (used by lists and the student/parent page) */
+const ES_IC = {
+  cap: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  wallet: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>',
+  check: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  board: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+  quiz: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  video: '<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>',
+  chat: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  talk: '<path d="M17 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2v3l3-3"/><path d="M21 12v5a2 2 0 0 1-2 2h-1l-3 3v-3h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2z"/>',
+  pulse: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+};
+const icSvg = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ES_IC[n] || ''}</svg>`;
+function esHtml(ic, title, text, focusId, btn) {
+  return `<div class="empty-state"><div class="es-ic">${icSvg(ic)}</div><b>${esc(title)}</b><p>${esc(text)}</p>${focusId ? `<button type="button" class="es-btn" data-focus="${esc(focusId)}">${esc(btn || 'Add one')}</button>` : ''}</div>`;
+}
+
 function say(text, ok) { const m = $('appMsg'); m.textContent = text || ''; m.className = 'msg wide' + (ok ? ' ok' : ''); }
 function showView(v) { $('loginView').classList.toggle('hidden', v !== 'login'); $('appView').classList.toggle('hidden', v !== 'app'); }
 
@@ -65,7 +87,7 @@ async function loadClasses() {
     const link = /^https?:\/\//i.test(c.meeting_link || '') ? `<small><a href="${esc(c.meeting_link)}" target="_blank" rel="noopener">Join link</a></small>` : '';
     return `<div class="item"><b>${esc(c.name)}</b>${c.category ? `<span class="tag">${esc(c.category)}</span>` : ''}${link}
       ${isOwner() ? `<div class="acts"><button data-trk="${c.id}">Attendance: ${c.track_attendance ? 'on' : 'off'}</button><button class="del" data-delclass="${c.id}">Delete</button></div>` : ''}</div>`;
-  }).join('') : '<p class="empty">No classes yet.' + (isOwner() ? ' Add your first class above.' : '') + '</p>';
+  }).join('') : esHtml('cap', 'No classes yet', isOwner() ? 'Add your first class to get started.' : 'Classes added by the owner will show here.', isOwner() ? 'clName' : '', 'Add a class');
   const opts = classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   $('stClass').innerHTML = '<option value="">No class yet</option>' + opts;
   $('stFilter').innerHTML = '<option value="">All classes</option>' + opts;
@@ -113,7 +135,7 @@ function renderStudents() {
       <small>${cls ? esc(cls.name) : 'No class'}</small>${parent ? `<small>Parent: ${parent}</small>` : ''}
       <div class="acts"><button data-toggle="${s.id}">${s.status === 'active' ? 'Mark inactive' : 'Mark active'}</button>
       ${isOwner() ? `<button class="del" data-delst="${s.id}">Delete</button>` : ''}</div></div>`;
-  }).join('') : '<p class="empty">No students found.</p>';
+  }).join('') : ((q || f) ? esHtml('users', 'No students match', 'Try a different name or choose another class.') : esHtml('users', 'No students yet', 'Add your first student above, or import many at once.', 'stName', 'Add a student'));
 }
 $('stSearch').addEventListener('input', renderStudents);
 $('stFilter').addEventListener('change', renderStudents);
@@ -165,7 +187,7 @@ async function loadPayments() {
     <small>${esc(stName(p.student_id))} \u00B7 ${esc(p.method)} \u00B7 ${new Date(p.paid_at).toLocaleDateString('en-NG')}</small>
     ${p.term ? `<small>Term: ${esc(p.term)}</small>` : ''}${p.note ? `<small>${esc(p.note)}</small>` : ''}${p.status === 'void' ? `<small>Void reason: ${esc(p.void_reason)}</small>` : ''}
     <div class="acts"><button data-receipt="${p.id}">Receipt</button>${p.status === 'valid' ? `<button class="del" data-void="${p.id}">Void</button>` : ''}</div></div>`).join('')
-    : '<p class="empty">No payments yet.</p>';
+    : esHtml('wallet', 'No payments yet', 'Payments you record will show here, with a receipt for each.', 'fAmount', 'Record a payment');
   renderStats();
 }
 
@@ -212,14 +234,14 @@ function fillClassSelects() {
 }
 async function loadAttendance() {
   const cid = $('aClass').value, day = $('aDate').value;
-  if (!cid || !day) { $('attList').innerHTML = '<p class="empty">No class has attendance switched on.</p>'; return; }
+  if (!cid || !day) { $('attList').innerHTML = esHtml('check', 'Attendance is switched off', 'Open Classes and turn attendance on for a class to start marking the register.'); return; }
   const { data, error } = await db.from('attendance').select('student_id, present').eq('class_id', cid).eq('day', day);
   if (error) { say('Could not load attendance: ' + error.message); return; }
   const m = {}; (data || []).forEach(r => m[r.student_id] = r.present);
   const list = students.filter(s => s.class_id === cid && s.status === 'active');
   $('attList').innerHTML = list.length ? list.map(s => `<label class="item"><input type="checkbox" data-st="${s.id}" ${m[s.id] === false ? '' : 'checked'}>${esc(s.full_name)}</label>`).join('')
     + '<p class="empty" style="padding:4px">Ticked = present</p><button class="btn" id="attSave">Save attendance</button>'
-    : '<p class="empty">No active students in this class.</p>';
+    : esHtml('users', 'No active students here', 'Add students to this class first, then mark the register.');
 }
 $('aClass').addEventListener('change', loadAttendance);
 $('aDate').addEventListener('change', loadAttendance);
@@ -242,7 +264,7 @@ async function loadResults() {
   results = data || [];
   $('resList').innerHTML = results.length ? results.map(r => `<div class="item"><b>${esc(stName(r.student_id))}</b><span class="tag">${r.score}/${r.max_score}</span>
     <small>${esc(r.subject)} \u00B7 ${esc(r.kind)}${r.term ? ' \u00B7 ' + esc(r.term) : ''}</small>
-    ${isOwner() ? `<div class="acts"><button class="del" data-delres="${r.id}">Delete</button></div>` : ''}</div>`).join('') : '<p class="empty">No results yet.</p>';
+    ${isOwner() ? `<div class="acts"><button class="del" data-delres="${r.id}">Delete</button></div>` : ''}</div>`).join('') : esHtml('chart', 'No results yet', 'Scores you add will show here, and report cards can be printed.', 'rScore', 'Add a result');
   loadStudentChart();
 }
 $('resForm').addEventListener('submit', async e => {
@@ -303,7 +325,7 @@ async function loadLessons() {
     return `<div class="item"><b>${esc(c.name || 'Class')}</b><span class="tag">Starts in ${inLabel(l.mins)}</span>
       <small>${DAYS[l.weekday]} ${l.start_time.slice(0, 5)}${l.title ? ' \u00B7 ' + esc(l.title) : ''}</small>
       <div class="acts">${join}${calBtns(l.id)}${isOwner() ? `<button class="del" data-dellesson="${l.id}">Delete</button>` : ''}</div></div>`;
-  }).join('') + calAllBtn() : '<p class="empty">No lessons yet.</p>';
+  }).join('') + calAllBtn() : esHtml('cal', 'No lessons yet', isOwner() ? 'Add a lesson to build the weekly timetable.' : 'The owner has not added lessons yet.', isOwner() ? 'lTime' : '', 'Add a lesson');
   renderStats();
 }
 $('lessonForm').addEventListener('submit', async e => {
@@ -369,19 +391,37 @@ async function loadMine(p) {
   const avg = rs.length ? rs.reduce((t, x) => t + (x.score / x.max_score) * 100, 0) / rs.length : null;
   const ls = (l.data || []).map(x => ({ ...x, mins: minsUntil(x) })).sort((x, y) => x.mins - y.mins);
   calLessons = ls.map(x => ({ ...x, name: cls.name || 'Class', link: cls.meeting_link || '' }));
-  const link = /^https?:\/\//i.test(cls.meeting_link || '') ? `<div class="acts"><button onclick="window.open('${esc(cls.meeting_link)}','_blank','noopener')">Join class</button></div>` : '';
-  box.innerHTML = `<div class="box"><h2>${esc(s.data.full_name)}</h2><small>${p.role === 'parent' ? 'Parent view' : 'Student view'} \u00B7 ${esc(cls.name || 'No class yet')}</small></div>
-  <div class="box"><h2>Attendance</h2>${days.length ? `${present} of ${days.length} days present (${Math.round((present / days.length) * 100)}%)` : 'No attendance recorded yet.'}</div>
-  <div class="box"><h2>Results${avg !== null ? ' \u00B7 average ' + avg.toFixed(1) + '%' : ''}</h2>${rs.length ? rs.map(x => `<div class="item"><b>${esc(x.subject)}</b><span class="tag">${x.score}/${x.max_score}</span><small>${esc(x.kind)}${x.term ? ' \u00B7 ' + esc(x.term) : ''}</small></div>`).join('') : 'No results yet.'}</div>
-  ${rs.length ? `<div class="box"><h2>Progress</h2>${progressHtml(rs, CH_APP)}</div>` : ''}
-  <div class="box"><h2>Timetable</h2>${ls.length ? ls.map(x => `<div class="item"><b>${DAYS[x.weekday]} ${x.start_time.slice(0, 5)}</b><span class="tag">in ${inLabel(x.mins)}</span>${x.title ? `<small>${esc(x.title)}</small>` : ''}<div class="acts">${calBtns(x.id)}</div></div>`).join('') + link + calAllBtn() : 'No lessons yet.'}</div>
-  <div class="box"><h2>Quizzes</h2><div id="myQuizzes">Loading...</div></div>
-  <div class="box"><h2>Class recordings</h2><div id="myRecs">Loading...</div></div>
-  <div class="box"><h2>Questions and answers</h2>${p.role === 'student' ? '<input id="mqTopic" placeholder="Lesson or topic (optional)"><textarea id="mqText" rows="3" placeholder="Type your question"></textarea><button class="btn" id="mqSend" style="margin-bottom:12px">Ask question</button>' : ''}<div id="myQA">Loading...</div></div>
-  <div class="box"><h2>Class discussion</h2>${p.role === 'student' ? '<textarea id="mdText" rows="3" placeholder="Ask your classmates a question or start a discussion"></textarea><button class="btn" id="mdSend" style="margin-bottom:12px">Post</button>' : ''}<div id="myDisc">Loading...</div></div>
-  <div class="box"><h2>Board</h2>${(po.data || []).length ? po.data.map(x => postHtml(x, false)).join('') : 'No posts yet.'}</div>
-  ${termBox(tf, pay)}
-  ${pay.data ? `<div class="box"><h2>Fees paid \u00B7 ${money(pay.data.reduce((t, x) => t + Number(x.amount), 0))}</h2>${pay.data.length ? pay.data.map(x => `<div class="item"><b>${money(x.amount)}</b><span class="tag">${rno(x.receipt_no)}</span><small>${new Date(x.paid_at).toLocaleDateString('en-NG')}${x.term ? ' \u00B7 ' + esc(x.term) : ''}${x.note ? ' \u00B7 ' + esc(x.note) : ''}</small></div>`).join('') : 'No payments yet.'}</div>` : ''}`;
+  const nxt = ls[0] || null;
+  const meetUrl = /^https?:\/\//i.test(cls.meeting_link || '') ? cls.meeting_link : '';
+  const link = meetUrl ? `<div class="acts"><button onclick="window.open('${esc(meetUrl)}','_blank','noopener')">Join class</button></div>` : '';
+  const hh = (ic, t) => `<h2><span class="h-ic">${icSvg(ic)}</span><span>${t}</span></h2>`;
+  const attPct = days.length ? Math.round((present / days.length) * 100) : null;
+  const stat = (ic, t, v, sub) => `<div class="stat"><div class="stat-top"><span class="stat-ic">${icSvg(ic)}</span><small>${t}</small></div><b>${v}</b><span class="stat-sub">${sub}</span></div>`;
+  const paidTotal = pay.data ? pay.data.reduce((t, x) => t + Number(x.amount), 0) : null;
+  const stats = [
+    stat('check', 'Attendance', attPct !== null ? attPct + '%' : '\u2014', days.length ? present + ' of ' + days.length + ' days present' : 'Nothing recorded yet'),
+    stat('chart', 'Average score', avg !== null ? avg.toFixed(1) + '%' : '\u2014', rs.length ? 'From ' + rs.length + (rs.length === 1 ? ' result' : ' results') : 'No results yet'),
+    stat('clock', 'Next class', nxt ? 'in ' + inLabel(nxt.mins) : '\u2014', nxt ? DAYS[nxt.weekday] + ' ' + nxt.start_time.slice(0, 5) : 'No lessons yet')
+  ];
+  if (paidTotal !== null) stats.push(stat('wallet', 'Fees paid', money(paidTotal), pay.data.length + (pay.data.length === 1 ? ' payment' : ' payments')));
+  const soon = nxt && nxt.mins <= 30;
+  const nextCard = nxt ? `<div class="next-class${soon ? ' soon' : ''}"><div class="nc-t"><small>${soon ? 'Starting soon' : 'Next class'}</small><b>${esc(cls.name || 'Class')}</b><span>${DAYS[nxt.weekday]} at ${nxt.start_time.slice(0, 5)}${nxt.title ? ' \u00B7 ' + esc(nxt.title) : ''}</span><span class="tag">Starts in ${inLabel(nxt.mins)}</span></div>${meetUrl ? `<div class="nc-a"><button class="btn" type="button" onclick="window.open('${esc(meetUrl)}','_blank','noopener')">Join class</button></div>` : ''}</div>` : '';
+  const jumps = [['my-results', 'Results'], ['my-time', 'Timetable'], ['my-quiz', 'Quizzes'], ['my-rec', 'Recordings'], ['my-qa', 'Q&amp;A'], ['my-disc', 'Discussion'], ['my-board', 'Board']];
+  if (pay.data) jumps.push(['my-fees', 'Fees']);
+  box.innerHTML = `<div class="my-hero"><span class="my-av" aria-hidden="true">${esc((s.data.full_name || '?').trim().charAt(0).toUpperCase())}</span><div class="my-hero-t"><small>${p.role === 'parent' ? 'Parent view' : 'Welcome back'}</small><b>${esc(s.data.full_name)}</b><span class="chip">${esc(cls.name || 'No class yet')}</span></div></div>
+  <div class="stats my-stats" data-n="${stats.length}">${stats.join('')}</div>
+  ${nextCard}
+  <nav class="my-jump" aria-label="Jump to a section">${jumps.map(j => `<button type="button" data-jump="${j[0]}">${j[1]}</button>`).join('')}</nav>
+  <div class="box" id="my-results">${hh('chart', 'Results' + (avg !== null ? ' \u00B7 average ' + avg.toFixed(1) + '%' : ''))}${rs.length ? rs.map(x => `<div class="item"><b>${esc(x.subject)}</b><span class="tag">${x.score}/${x.max_score}</span><small>${esc(x.kind)}${x.term ? ' \u00B7 ' + esc(x.term) : ''}</small></div>`).join('') : esHtml('chart', 'No results yet', 'Scores will show here once the teacher adds them.')}</div>
+  ${rs.length ? `<div class="box">${hh('pulse', 'Progress')}${progressHtml(rs, CH_APP)}</div>` : ''}
+  <div class="box" id="my-time">${hh('cal', 'Timetable')}${ls.length ? ls.map(x => `<div class="item"><b>${DAYS[x.weekday]} ${x.start_time.slice(0, 5)}</b><span class="tag">in ${inLabel(x.mins)}</span>${x.title ? `<small>${esc(x.title)}</small>` : ''}<div class="acts">${calBtns(x.id)}</div></div>`).join('') + link + calAllBtn() : esHtml('cal', 'No lessons yet', 'Your class timetable will show here.')}</div>
+  <div class="box" id="my-quiz">${hh('quiz', 'Quizzes')}<div id="myQuizzes"><div class="skel"></div></div></div>
+  <div class="box" id="my-rec">${hh('video', 'Class recordings')}<div id="myRecs"><div class="skel"></div></div></div>
+  <div class="box" id="my-qa">${hh('chat', 'Questions and answers')}${p.role === 'student' ? '<input id="mqTopic" placeholder="Lesson or topic (optional)"><textarea id="mqText" rows="3" placeholder="Type your question"></textarea><button class="btn" id="mqSend" style="margin-bottom:12px">Ask question</button>' : ''}<div id="myQA"><div class="skel"></div></div></div>
+  <div class="box" id="my-disc">${hh('talk', 'Class discussion')}${p.role === 'student' ? '<textarea id="mdText" rows="3" placeholder="Ask your classmates a question or start a discussion"></textarea><button class="btn" id="mdSend" style="margin-bottom:12px">Post</button>' : ''}<div id="myDisc"><div class="skel"></div></div></div>
+  <div class="box" id="my-board">${hh('board', 'Board')}${(po.data || []).length ? po.data.map(x => postHtml(x, false)).join('') : esHtml('board', 'No posts yet', 'Announcements and materials will show here.')}</div>
+  ${pay.data ? '<span id="my-fees" class="anchor"></span>' : ''}${termBox(tf, pay)}
+  ${pay.data ? `<div class="box">${hh('wallet', 'Fees paid \u00B7 ' + money(paidTotal))}${pay.data.length ? pay.data.map(x => `<div class="item"><b>${money(x.amount)}</b><span class="tag">${rno(x.receipt_no)}</span><small>${new Date(x.paid_at).toLocaleDateString('en-NG')}${x.term ? ' \u00B7 ' + esc(x.term) : ''}${x.note ? ' \u00B7 ' + esc(x.note) : ''}</small></div>`).join('') : esHtml('wallet', 'No payments yet', 'Payments recorded by the academy will show here.')}</div>` : ''}`;
   loadMyQuizzes(p); loadMyRecs(); loadMyQA(p); loadMyDisc();
 }
 
@@ -416,7 +456,7 @@ async function loadPosts() {
 }
 function renderPosts() {
   const f = $('bFilter').value, list = posts.filter(x => !f || x.kind === f);
-  $('boardList').innerHTML = list.length ? list.map(x => postHtml(x, isOwner())).join('') : '<p class="empty">Nothing posted yet.</p>';
+  $('boardList').innerHTML = list.length ? list.map(x => postHtml(x, isOwner())).join('') : esHtml('board', 'Nothing posted yet', 'Announcements, assignments and materials will show here.', 'bTitle', 'Post to the board');
 }
 $('bFilter').addEventListener('change', renderPosts);
 $('boardForm').addEventListener('submit', async e => {
@@ -497,13 +537,13 @@ async function loadQuizzes() {
     return `<div class="item"><b>${esc(q.title)}</b><span class="tag">${q.quiz_questions.length} questions \u00B7 ${q.minutes} min</span>
       <small>${q.class_id ? esc((c || {}).name || 'Class') : 'All classes'}${q.subject ? ' \u00B7 ' + esc(q.subject) : ''}</small>
       ${isOwner() ? `<div class="acts"><button class="del" data-delquiz="${q.id}">Delete</button></div>` : ''}</div>`;
-  }).join('') : '<p class="empty">No quizzes yet.</p>';
+  }).join('') : esHtml('quiz', 'No quizzes yet', 'Create a quiz and students can take it on their phones.', 'qTitle', 'Create a quiz');
   const att = at.data || [];
   $('attemptList').innerHTML = att.length ? att.map(x => {
     const q = quizzes.find(z => z.id === x.quiz_id) || {};
     return `<div class="item"><b>${esc(stName(x.student_id))}</b><span class="tag">${x.score}/${x.total}</span>
       <small>${esc(q.title || 'Quiz')} \u00B7 ${new Date(x.taken_at).toLocaleDateString('en-NG')}</small></div>`;
-  }).join('') : '<p class="empty">No quiz scores yet.</p>';
+  }).join('') : esHtml('quiz', 'No quiz scores yet', 'Scores appear here after students take a quiz.');
 }
 $('quizForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -542,7 +582,7 @@ async function loadMyQuizzes(p) {
     return `<div class="item"><b>${esc(q.title)}</b><span class="tag">${q.quiz_questions.length} questions \u00B7 ${q.minutes} min</span>
       <small>${q.subject ? esc(q.subject) + ' \u00B7 ' : ''}${best !== null ? 'Best ' + best + '/' + mine[0].total + ' \u00B7 taken ' + mine.length + 'x' : 'Not taken yet'}</small>
       ${p.role === 'student' ? `<div class="acts"><button data-startquiz="${q.id}">${mine.length ? 'Retake' : 'Start'} quiz</button></div>` : ''}</div>`;
-  }).join('') : 'No quizzes yet.';
+  }).join('') : esHtml('quiz', 'No quizzes yet', 'Quizzes from your teacher will show here.');
 }
 $('mine').addEventListener('click', async e => {
   const id = e.target.dataset.startquiz; if (!id) return;
@@ -650,7 +690,7 @@ async function loadRecordings() {
   const { data, error } = await db.from('recordings').select('*').order('created_at', { ascending: false }).limit(100);
   if (error) { say('Could not load recordings: ' + error.message); return; }
   recs = data || [];
-  $('recList').innerHTML = recs.length ? recs.map(r => recHtml(r, isOwner())).join('') : '<p class="empty">No recordings yet.</p>';
+  $('recList').innerHTML = recs.length ? recs.map(r => recHtml(r, isOwner())).join('') : esHtml('video', 'No recordings yet', 'Add a link to a class recording and students can watch it.', 'rcTitle', 'Add a recording');
 }
 $('recForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -670,7 +710,7 @@ async function loadMyRecs() {
   const box = $('myRecs'); if (!box) return;
   const { data, error } = await db.from('recordings').select('*').order('created_at', { ascending: false }).limit(30);
   if (error) { box.textContent = 'Could not load recordings.'; return; }
-  box.innerHTML = (data || []).length ? data.map(r => recHtml(r, false)).join('') : 'No recordings yet.';
+  box.innerHTML = (data || []).length ? data.map(r => recHtml(r, false)).join('') : esHtml('video', 'No recordings yet', 'Class recordings will show here.');
 }
 
 async function loadQA() {
@@ -685,7 +725,7 @@ function renderQA() {
     <p style="margin:8px 0;white-space:pre-wrap">${esc(x.question)}</p>
     <textarea data-ans="${x.id}" rows="3" placeholder="Type the answer">${esc(x.answer || '')}</textarea>
     <div class="acts"><button data-saveans="${x.id}">${x.answer ? 'Update answer' : 'Save answer'}</button>${isOwner() ? `<button class="del" data-delq="${x.id}">Delete</button>` : ''}</div></div>`).join('')
-    : '<p class="empty">No questions here.</p>';
+    : esHtml('chat', 'No questions here', 'Questions from students will show here for you to answer.');
 }
 $('qaFilter').addEventListener('change', renderQA);
 $('qaList').addEventListener('click', async e => {
@@ -712,7 +752,7 @@ async function loadMyQA(p) {
       <small>${x.topic ? esc(x.topic) : 'General'} \u00B7 ${new Date(x.created_at).toLocaleDateString('en-NG')}</small>
       <p style="margin:8px 0 0;white-space:pre-wrap">${esc(x.question)}</p>
       ${x.answer ? `<p style="margin:8px 0 0;white-space:pre-wrap;color:#1b7f3b"><b>Answer:</b> ${esc(x.answer)}</p>` : ''}</div>`;
-  }).join('') : 'No questions yet.';
+  }).join('') : esHtml('chat', 'No questions yet', p.role === 'student' ? 'Ask your teacher anything above and the answer will show here.' : 'Questions and answers will show here.');
 }
 $('mine').addEventListener('click', async e => {
   if (e.target.id !== 'mqSend') return;
@@ -762,7 +802,7 @@ async function loadActivity(more) {
   $('actList').innerHTML = actRows.length ? actRows.map(r => `<div class="item"><b>${esc(r.actor_name || 'Someone')}</b><span class="tag ${r.action === 'delete' || r.action === 'void' ? 'off' : ''}">${esc(ACT_VERB[r.action] || r.action)}</span>
     <small>${esc(ACT_LABEL[r.table_name] || r.table_name)}${r.summary ? ': ' + esc(r.summary) : ''}</small>
     <small>${new Date(r.at).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</small></div>`).join('')
-    : '<p class="empty">No activity yet. New actions will show here.</p>';
+    : esHtml('pulse', 'No activity yet', 'New actions will show here.');
 }
 document.querySelector('[data-tab="activity"]').addEventListener('click', () => loadActivity(false));
 $('actFilter').addEventListener('change', () => loadActivity(false));
@@ -823,16 +863,16 @@ async function loadDisc() {
     sel.innerHTML = classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
     if (keep) sel.value = keep;
   }
-  if (!sel.value) { $('discList').innerHTML = '<p class="empty">Add a class first.</p>'; return; }
+  if (!sel.value) { $('discList').innerHTML = esHtml('cap', 'Add a class first', 'Discussions belong to a class. Add a class in Classes.'); return; }
   const err = await fetchDisc(sel.value);
   if (err) { say('Could not load discussions: ' + err.message); return; }
-  $('discList').innerHTML = discs.length ? discs.map(d => discHtml(d, true)).join('') : '<p class="empty">No discussion in this class yet. Start one above.</p>';
+  $('discList').innerHTML = discs.length ? discs.map(d => discHtml(d, true)).join('') : esHtml('talk', 'No discussion yet', 'Start one above and your students can reply.', 'discText', 'Start a discussion');
 }
 async function loadMyDisc() {
   const box = $('myDisc'); if (!box) return;
   const err = await fetchDisc(null);
   if (err) { box.textContent = 'Could not load the discussion.'; return; }
-  box.innerHTML = discs.length ? discs.map(d => discHtml(d, me.role === 'student')).join('') : 'No discussion yet.';
+  box.innerHTML = discs.length ? discs.map(d => discHtml(d, me.role === 'student')).join('') : esHtml('talk', 'No discussion yet', me.role === 'student' ? 'Be the first to ask your classmates something.' : 'Class discussion will show here.');
 }
 const refreshDisc = () => (isStaff() ? loadDisc() : loadMyDisc());
 function discFail(error) {

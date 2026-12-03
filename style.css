@@ -249,7 +249,108 @@ body.staff-mode #home .launcher{margin:0;padding:0}
 /* ---------- Stage 14b: notes, loading placeholders, danger actions ---------- */
 .note{margin:0;padding:0 0 10px;text-align:left;font-size:13px;line-height:1.5;color:var(--muted)}
 .note b{color:var(--head)}
-#classList:empty::before,#studentList:empty::before,#payList:empty::before,#resList:empty::before,#lessonList:empty::before,#boardList:empty::before,#quizList:empty::before,#recList:empty::before,#qaList:empty::before,#discList:empty::before{content:"Loading\2026";display:block;text-align:center;color:var(--muted);padding:20px;animation:pulse 1.2s ease-in-out infinite}
+/* (list loading placeholders are in Stage 15 below) */
 @keyframes pulse{50%{opacity:.45}}
 .btn.danger{background:#b3382c;box-shadow:0 4px 12px rgba(179,56,44,.25)}
 @media (hover:hover){.btn.danger:hover{background:#8f2c22}}
+
+/* =====================================================================
+   Stage 15: dashboard charts, friendly empty states, student/parent page,
+   toast messages, loading skeletons and small touches
+   ===================================================================== */
+html{scroll-behavior:smooth}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes growx{from{transform:scaleX(0)}}
+.panel:not(.hidden){animation:rise .28s ease both}
+
+/* loading skeletons */
+.skel{height:56px;border-radius:var(--r-sm);background:linear-gradient(90deg,var(--soft) 25%,var(--line) 50%,var(--soft) 75%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+#classList:empty::before,#studentList:empty::before,#payList:empty::before,#resList:empty::before,#lessonList:empty::before,#boardList:empty::before,#quizList:empty::before,#recList:empty::before,#qaList:empty::before,#discList:empty::before,#attList:empty::before,#attemptList:empty::before,
+#classList:empty::after,#studentList:empty::after,#payList:empty::after,#resList:empty::after,#lessonList:empty::after,#boardList:empty::after,#quizList:empty::after,#recList:empty::after,#qaList:empty::after,#discList:empty::after,#attList:empty::after,#attemptList:empty::after{
+  content:"";display:block;height:66px;margin-bottom:10px;border-radius:var(--r);background:linear-gradient(90deg,var(--soft) 25%,var(--line) 50%,var(--soft) 75%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+
+/* friendly empty states */
+.empty-state{text-align:center;padding:22px 12px}
+.box .empty-state{padding:10px 8px}
+.es-btn{margin-top:14px;min-height:44px;padding:0 22px;border:0;border-radius:var(--r-pill);background:var(--pr);color:#fff;font:700 14px inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(65,107,82,.22);transition:background .15s,transform .1s}
+.es-btn:active{transform:scale(.97)}
+@media (hover:hover){.es-btn:hover{background:var(--deep)}}
+
+/* dashboard charts */
+.dash-charts{margin-top:var(--sp-3)}
+.dash-charts:empty{display:none}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.ccard .cc-sub{margin:0 0 6px;font-size:12px;color:var(--muted)}
+.cc{display:flex;align-items:stretch;gap:8px;height:160px;margin-top:8px}
+.cc-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cc-track{position:relative;flex:1;min-height:0;width:100%}
+.cc-bar{position:absolute;bottom:0;left:0;right:0;margin:0 auto;width:72%;max-width:36px;border-radius:9px 9px 4px 4px;background:var(--pr2);transform-origin:bottom;animation:grow .6s cubic-bezier(.2,.8,.2,1) both}
+.cc-col.today .cc-bar{background:var(--gold)}
+.cc-col.none .cc-bar{background:var(--line)}
+.cc-v{font-size:11px;font-weight:700;color:var(--head);white-space:nowrap}
+.cc-l{font-size:11px;color:var(--muted)}
+.cc-col.today .cc-l{color:var(--head);font-weight:700}
+.rc{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.rc-row{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
+.rc-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink)}
+.rc-t{height:10px;border-radius:var(--r-pill);background:var(--soft);overflow:hidden}
+.rc-b{display:block;height:100%;border-radius:var(--r-pill);background:var(--pr2);transform-origin:left;animation:growx .6s cubic-bezier(.2,.8,.2,1) both}
+.rc-c{min-width:22px;text-align:right;color:var(--head)}
+
+/* student / parent page */
+.my-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;background:var(--pr);color:#fff;border-radius:var(--r-lg);padding:20px 22px;box-shadow:var(--sh);border-bottom:4px solid var(--gold);margin-bottom:var(--sp-2)}
+.my-hero::after{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.09);pointer-events:none}
+.my-av{flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:var(--gold);color:#2b3a30;display:grid;place-items:center;font:700 26px var(--serif);position:relative}
+.my-hero-t{min-width:0;position:relative}
+.my-hero-t small{display:block;color:#f6e3a6;font-size:13px}
+.my-hero-t b{display:block;margin:2px 0 8px;font:700 22px var(--serif);overflow-wrap:anywhere}
+.my-stats{margin:0 0 var(--sp-2)}
+.next-class{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--sh);margin-bottom:var(--sp-2)}
+.next-class.soon{border-left-color:var(--good);box-shadow:0 0 0 3px rgba(46,125,79,.2),var(--sh)}
+.nc-t{min-width:0;flex:1 1 200px}
+.nc-t small{display:block;font:700 11px inherit;font-family:inherit;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted)}
+.next-class.soon .nc-t small{color:var(--good)}
+.nc-t b{display:block;margin:2px 0;font:700 19px var(--serif);color:var(--head);overflow-wrap:anywhere}
+.nc-t span{display:block;color:var(--muted);font-size:14px}
+.nc-t .tag{display:inline-block;margin:8px 0 0}
+.nc-a{flex:0 1 200px;min-width:150px}
+.my-jump{position:sticky;top:var(--topH,64px);z-index:30;display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin:0 0 var(--sp-2);background:var(--bg);scrollbar-width:none}
+.my-jump::-webkit-scrollbar{display:none}
+.my-jump button{flex:0 0 auto;min-height:40px;padding:0 16px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);color:var(--head);font:600 14px inherit;font-family:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+@media (hover:hover){.my-jump button:hover{background:var(--soft);border-color:var(--pr2)}}
+#mine .box>h2{display:flex;align-items:center;gap:10px}
+.h-ic{flex:0 0 auto;width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--head);display:grid;place-items:center}
+.h-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#mine [id^="my-"]{scroll-margin-top:calc(var(--topH,64px) + 64px)}
+#mine .anchor{display:block;height:0}
+#mine .stat-ic svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:759px){.my-stats[data-n="3"] .stat:last-child{grid-column:1/-1}}
+@media (max-width:480px){.nc-a{flex:1 1 100%;max-width:none}.my-hero{padding:18px}.my-hero-t b{font-size:20px}}
+
+/* toast messages (replace the small line at the top once nav.js is running) */
+body.has-toast #appMsg{display:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,16px);max-width:min(92vw,460px);display:flex;align-items:flex-start;gap:10px;padding:13px 16px;border-radius:var(--r);background:#2f5240;color:#fff;border-left:5px solid var(--gold);font:600 14px/1.4 inherit;font-family:inherit;box-shadow:var(--sh-lg);opacity:0;pointer-events:none;cursor:pointer;transition:opacity .2s,transform .2s;z-index:80}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast.err{background:#b3382c;border-left-color:#ffd9d4}
+.toast svg{flex:0 0 auto;width:20px;height:20px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.toast span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:720px){body:not(.staff-mode) .toast{bottom:calc(24px + env(safe-area-inset-bottom))}}
+
+/* small touches: comfortable tap sizes on phones and tablets */
+@media (pointer:coarse){
+  .acts button,.acts a{min-height:44px;padding:0 16px}
+  .top .link{min-height:40px;display:inline-flex;align-items:center}
+  .kids button{min-height:48px}
+  .qa{min-height:48px}
+  .tab{min-height:56px}
+  .link{min-height:40px}
+  .btn{min-height:50px}
+}
+.item,.stat,.dcard{transition:border-color .15s,box-shadow .15s}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .panel:not(.hidden),.cc-bar,.rc-b,.skel,.toast{animation:none!important}
+  #classList:empty::before,#classList:empty::after,#studentList:empty::before,#studentList:empty::after,#payList:empty::before,#payList:empty::after{animation:none!important}
+}

@@ -1,4 +1,4 @@
-/* Navigation + dashboard (Stage 14). Home = welcome card, statistics, sections
+/* Navigation + dashboard (Stage 14; Stage 15 adds charts, toast messages, empty-state buttons and the student page jump bar). Home = welcome card, statistics, sections
    grid, today's lessons, quick actions and recent activity. A left sidebar
    appears on wide screens. Tiles and sidebar items click the hidden .tab
    buttons, so all app.js logic keeps working. renderStats() from app.js is
@@ -36,10 +36,15 @@
     trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
     pulse: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
   };
+  Object.assign(IC, {
+    chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'
+  });
   const svg = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = IC[n] || ''; return s; };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   let sig = '', current = '', sbName = null, actCache = null, actAt = 0, attCache = null;
+  let chartCache = null, chartAt = 0, chartBusy = false, chartSig = '';
   const tileEls = {}, sideEls = {}, badges = {};
 
   const sidebar = el('aside'); sidebar.id = 'sidebar'; sidebar.setAttribute('aria-label', 'Main menu');
@@ -52,7 +57,8 @@
   /* home layout: welcome, stats, then two columns (sections | side cards) */
   const dashBody = el('div', 'dash-body');
   const dashMain = el('div', 'dash-main'), dash = el('div', 'dash-side'); dash.id = 'dash';
-  dashMain.appendChild(launcher); dashBody.append(dashMain, dash);
+  const chartHost = el('div', 'dash-charts'); chartHost.id = 'dashCharts';
+  dashMain.append(launcher, chartHost); dashBody.append(dashMain, dash);
   if (home) home.appendChild(dashBody);
 
   function paintBadge(name) {
@@ -136,6 +142,7 @@
     current = '';
     markActive();
     renderDash(true);
+    renderCharts();
     window.scrollTo(0, 0);
   }
   function goHome() { if (history.state && history.state.sec) history.back(); else closeSection(); }
@@ -275,7 +282,152 @@
     cards.forEach(c => st.appendChild(c));
     fillAttendance(att);
     renderDash(false);
+    renderCharts();
   };
+
+  /* ---------- Stage 15: dashboard charts (real data only) ---------- */
+  const dayKey = d => { const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+  const shortMoney = n => '\u20A6' + (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n)));
+
+  function colChart(items, aria) {
+    const wrap = el('div', 'cc'); wrap.setAttribute('role', 'img'); wrap.setAttribute('aria-label', aria);
+    items.forEach(it => {
+      const col = el('div', 'cc-col' + (it.today ? ' today' : '') + (it.none ? ' none' : '')); if (it.tip) col.title = it.tip;
+      const track = el('div', 'cc-track'), bar = el('i', 'cc-bar'); bar.style.height = Math.max(it.h, 4) + '%'; track.appendChild(bar);
+      col.append(el('small', 'cc-v', it.text), track, el('small', 'cc-l', it.label)); wrap.appendChild(col);
+    });
+    return wrap;
+  }
+  function rowChart(items, aria) {
+    const wrap = el('div', 'rc'); wrap.setAttribute('role', 'img'); wrap.setAttribute('aria-label', aria);
+    const max = Math.max.apply(null, items.map(i => i.v).concat([1]));
+    items.forEach(it => {
+      const row = el('div', 'rc-row'), t = el('div', 'rc-t'), b = el('i', 'rc-b'); b.style.width = Math.max(Math.round(it.v / max * 100), 3) + '%'; t.appendChild(b);
+      const n = el('span', 'rc-n', it.name); n.title = it.name;
+      row.append(n, t, el('b', 'rc-c', String(it.v))); wrap.appendChild(row);
+    });
+    return wrap;
+  }
+  function chartCard(title, iconName, sub) {
+    const c = card(title, iconName); c.classList.add('ccard');
+    if (sub) c.appendChild(el('p', 'cc-sub', sub));
+    return c;
+  }
+  const skel = () => { const s = el('div', 'skel'); s.style.height = '120px'; return s; };
+
+  function paintCharts() {
+    if (!isStaff() || !me) { chartHost.textContent = ''; chartSig = ''; return; }
+    const owner = me.role === 'owner';
+    const perClass = (typeof classes !== 'undefined' ? classes : []).map(c => ({ name: c.name, v: (typeof students !== 'undefined' ? students : []).filter(s => s.class_id === c.id && s.status === 'active').length }))
+      .sort((a, b) => b.v - a.v).slice(0, 6);
+    const sg = JSON.stringify([chartCache ? chartAt : 0, perClass, owner]);
+    if (sg === chartSig) return;
+    chartSig = sg;
+    chartHost.textContent = '';
+    chartHost.appendChild(el('h3', 'dh', 'Overview'));
+    const grid = el('div', 'charts');
+
+    /* attendance, last 7 days */
+    const ac = chartCard('Attendance, last 7 days', 'check', 'Share of marked students who were present');
+    if (!chartCache) ac.appendChild(skel());
+    else if (!chartCache.tracked) ac.appendChild(emptyState('check', 'Attendance is switched off', 'Turn it on for a class in Classes to see the weekly trend.'));
+    else if (!chartCache.att.some(d => d.marked)) ac.appendChild(emptyState('check', 'Nothing marked this week', 'Mark the register in Attendance and the bars will appear here.'));
+    else {
+      const todayK = dayKey(new Date());
+      ac.appendChild(colChart(chartCache.att.map(d => {
+        const pct = d.marked ? Math.round(d.present / d.marked * 100) : null;
+        return { label: d.d.toLocaleDateString('en-NG', { weekday: 'short' }), text: pct === null ? '\u2013' : pct + '%', h: pct === null ? 4 : pct, none: pct === null, today: dayKey(d.d) === todayK,
+          tip: d.d.toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'short' }) + (d.marked ? ': ' + d.present + ' of ' + d.marked + ' present' : ': not marked') };
+      }), 'Attendance for the last 7 days'));
+    }
+    grid.appendChild(ac);
+
+    /* fees by month (owner only) */
+    if (owner) {
+      const total = chartCache && chartCache.fees ? chartCache.fees.reduce((t, m) => t + m.sum, 0) : 0;
+      const fc = chartCard('Fees received, last 6 months', 'wallet', total ? '\u20A6' + Math.round(total).toLocaleString('en-NG') + ' in total' : '');
+      if (!chartCache) fc.appendChild(skel());
+      else if (!chartCache.fees || !total) fc.appendChild(emptyState('wallet', 'No payments yet', 'Recorded payments will build this chart month by month.'));
+      else {
+        const max = Math.max.apply(null, chartCache.fees.map(m => m.sum));
+        const nowK = new Date().getFullYear() * 12 + new Date().getMonth();
+        fc.appendChild(colChart(chartCache.fees.map(m => ({ label: m.label, text: m.sum ? shortMoney(m.sum) : '\u2013', h: max ? m.sum / max * 100 : 0, none: !m.sum, today: m.key === nowK, tip: m.label + ': \u20A6' + Math.round(m.sum).toLocaleString('en-NG') })), 'Fees received per month'));
+      }
+      grid.appendChild(fc);
+    }
+
+    /* students per class */
+    const cc = chartCard('Students per class', 'users', 'Active students in each class');
+    if (!perClass.length) cc.appendChild(emptyState('cap', 'No classes yet', 'Add a class and its student count will show here.'));
+    else if (!perClass.some(c => c.v)) cc.appendChild(emptyState('users', 'No students in classes yet', 'Add students to a class to fill this chart.'));
+    else cc.appendChild(rowChart(perClass, 'Active students per class'));
+    grid.appendChild(cc);
+
+    chartHost.appendChild(grid);
+  }
+
+  async function loadCharts() {
+    if (chartBusy || !isStaff() || !me || typeof db === 'undefined') return;
+    const tracked = classes.filter(x => x.track_attendance).length, payN = typeof payments !== 'undefined' ? payments.length : 0;
+    if (chartCache && Date.now() - chartAt < 60000 && chartCache.tracked === tracked && chartCache.payN === payN) return;
+    chartBusy = true;
+    try {
+      const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+      let att = [];
+      if (tracked) {
+        const res = await Promise.all(days.map(d => db.from('attendance').select('present').eq('day', dayKey(d))));
+        att = days.map((d, i) => { const r = res[i]; return (r.error || !r.data) ? { d, marked: 0, present: 0 } : { d, marked: r.data.length, present: r.data.filter(x => x.present).length }; });
+      }
+      let fees = null;
+      if (me.role === 'owner') {
+        const start = new Date(); start.setDate(1); start.setMonth(start.getMonth() - 5); start.setHours(0, 0, 0, 0);
+        const { data, error } = await db.from('payments').select('amount,paid_at').eq('status', 'valid').gte('paid_at', start.toISOString()).limit(1000);
+        if (!error && data) {
+          const months = []; for (let i = 0; i < 6; i++) { const m = new Date(start.getFullYear(), start.getMonth() + i, 1); months.push({ key: m.getFullYear() * 12 + m.getMonth(), label: m.toLocaleDateString('en-NG', { month: 'short' }), sum: 0 }); }
+          data.forEach(p => { const d = new Date(p.paid_at), k = d.getFullYear() * 12 + d.getMonth(), m = months.find(x => x.key === k); if (m) m.sum += Number(p.amount); });
+          fees = months;
+        }
+      }
+      chartCache = { att, fees, tracked, payN }; chartAt = Date.now();
+    } catch (e) { /* the dashboard still works without charts */ }
+    chartBusy = false;
+    paintCharts();
+  }
+  function renderCharts() { paintCharts(); loadCharts(); }
+
+  /* ---------- Stage 15: toast messages (also shown when the page is scrolled down) ---------- */
+  const toast = el('div', 'toast'); toast.setAttribute('role', 'status'); toast.setAttribute('aria-live', 'polite'); body.appendChild(toast);
+  let toastTimer = 0;
+  function showToast(text, ok) {
+    clearTimeout(toastTimer);
+    if (!text) { toast.classList.remove('show'); return; }
+    toast.textContent = '';
+    toast.append(svg(ok ? 'check' : 'info'), el('span', null, text));
+    toast.className = 'toast show ' + (ok ? 'ok' : 'err');
+    toastTimer = setTimeout(() => toast.classList.remove('show'), ok ? 3200 : 6500);
+  }
+  toast.addEventListener('click', () => toast.classList.remove('show'));
+  if (typeof window.say === 'function') {
+    const baseSay = window.say;
+    window.say = function (text, ok) { baseSay(text, ok); showToast(text, ok); };
+    body.classList.add('has-toast');
+  }
+
+  /* ---------- Stage 15: empty-state buttons + jump bar on the student/parent page ---------- */
+  document.addEventListener('click', e => {
+    const f = e.target.closest('[data-focus]');
+    if (f) {
+      const t = document.getElementById(f.dataset.focus);
+      if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { try { t.focus({ preventScroll: true }); } catch (x) { /* ignore */ } }, 350); }
+      return;
+    }
+    const j = e.target.closest('[data-jump]');
+    if (j) { const t = document.getElementById(j.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+
+  /* header height, so the sticky jump bar sits just under the header */
+  function setTopH() { document.documentElement.style.setProperty('--topH', (topBar ? topBar.offsetHeight : 64) + 'px'); }
+  window.addEventListener('resize', setTopH); window.addEventListener('load', setTopH); setTimeout(setTopH, 300);
 
   function sync() {
     body.classList.toggle('staff-mode', isStaff());
@@ -283,7 +435,7 @@
     build();
   }
   new MutationObserver(sync).observe(tabs, { attributes: true, attributeFilter: ['class'], subtree: true });
-  new MutationObserver(() => { if (appView.classList.contains('hidden')) { body.classList.remove('in-section'); sig = ''; current = ''; actCache = null; attCache = null; } })
+  new MutationObserver(() => { if (appView.classList.contains('hidden')) { body.classList.remove('in-section'); sig = ''; current = ''; actCache = null; attCache = null; chartCache = null; chartSig = ''; chartHost.textContent = ''; } setTopH(); })
     .observe(appView, { attributes: true, attributeFilter: ['class'] });
   sync();
 })();
